@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AU Face Trainer</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, #263357, transparent 35%),
+      radial-gradient(circle at 80% 80%, #37265a, transparent 35%),
+      #0d1020;
+    color: white;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  .app {
+    width: min(1100px, 94%);
+    margin: auto;
+    padding: 28px 0 60px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 48px);
+  }
+
+  .subtitle {
+    color: #aab2d5;
+    margin-top: 6px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: #171b31;
+    border: 1px solid #2e365b;
+    border-radius: 14px;
+    padding: 10px 15px;
+    font-weight: 700;
+  }
+
+  .coin {
+    color: #ffd95b;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 20px;
+  }
+
+  .card {
+    background: rgba(23, 27, 49, 0.92);
+    border: 1px solid #30385f;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.25);
+  }
+
+  .game-card {
+    min-height: 650px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .status {
+    min-height: 32px;
+    text-align: center;
+    font-weight: 700;
+    color: #cbd2ff;
+  }
+
+  .level-name {
+    font-size: 14px;
+    color: #929cca;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* FACE */
+
+  .face-wrap {
+    margin: 30px 0 24px;
+    height: 310px;
+    display: grid;
+    place-items: center;
+  }
+
+  .face {
+    width: 255px;
+    height: 285px;
+    background: #f0bd91;
+    border-radius: 47% 47% 44% 44%;
+    position: relative;
+    box-shadow:
+      inset 0 -15px 0 rgba(160, 91, 62, .12),
+      0 20px 45px rgba(0,0,0,.3);
+    transition: all .25s ease;
+  }
+
+  .eye {
+    position: absolute;
+    top: 105px;
+    width: 42px;
+    height: 25px;
+    background: white;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: .25s;
+  }
+
+  .eye.left {
+    left: 48px;
+  }
+
+  .eye.right {
+    right: 48px;
+  }
+
+  .pupil {
+    width: 13px;
+    height: 13px;
+    background: #202333;
+    border-radius: 50%;
+    position: absolute;
+    left: 14px;
+    top: 6px;
+  }
+
+  .brow {
+    width: 58px;
+    height: 9px;
+    background: #583a2d;
+    border-radius: 10px;
+    position: absolute;
+    top: 78px;
+    transition: .25s;
+  }
+
+  .brow.left {
+    left: 39px;
+  }
+
+  .brow.right {
+    right: 39px;
+  }
+
+  .nose {
+    position: absolute;
+    top: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 45px;
+    border-radius: 40%;
+    border-right: 4px solid rgba(120,72,55,.3);
+  }
+
+  .mouth {
+    position: absolute;
+    left: 50%;
+    top: 200px;
+    transform: translateX(-50%);
+    width: 82px;
+    height: 28px;
+    border-bottom: 7px solid #713b3b;
+    border-radius: 0 0 70px 70px;
+    transition: .25s;
+  }
+
+  .cheek {
+    position: absolute;
+    width: 42px;
+    height: 22px;
+    border-radius: 50%;
+    top: 155px;
+    opacity: 0;
+    background: rgba(220, 90, 90, .25);
+    transition: .25s;
+  }
+
+  .cheek.left {
+    left: 31px;
+  }
+
+  .cheek.right {
+    right: 31px;
+  }
+
+  /* AU STATES */
+
+  .face.au1 .brow.left {
+    transform: translateY(-15px) rotate(-7deg);
+  }
+
+  .face.au1 .brow.right {
+    transform: translateY(-15px) rotate(7deg);
+  }
+
+  .face.au2 .brow.left {
+    transform: translate(-7px,-14px) rotate(8deg);
+  }
+
+  .face.au2 .brow.right {
+    transform: translate(7px,-14px) rotate(-8deg);
+  }
+
+  .face.au4 .brow.left {
+    transform: translate(8px,8px) rotate(-10deg);
+  }
+
+  .face.au4 .brow.right {
+    transform: translate(-8px,8px) rotate(10deg);
+  }
+
+  .face.au5 .eye {
+    height: 36px;
+    transform: translateY(-5px);
+  }
+
+  .face.au6 .eye {
+    height: 18px;
+    transform: translateY(5px);
+  }
+
+  .face.au6 .cheek {
+    opacity: 1;
+    transform: translateY(-6px);
+  }
+
+  .face.au7 .eye {
+    height: 14px;
+  }
+
+  .face.au9 .nose {
+    transform: translateX(-50%) scaleY(.8);
+    border-right-width: 7px;
+  }
+
+  .face.au10 .mouth {
+    transform: translateX(-50%) translateY(-7px);
+  }
+
+  .face.au12 .mouth {
+    width: 110px;
+    height: 40px;
+    border-radius: 0 0 100px 100px;
+  }
+
+  .face.au15 .mouth {
+    border-bottom: none;
+    border-top: 7px solid #713b3b;
+    border-radius: 80px 80px 0 0;
+    top: 215px;
+  }
+
+  .face.au17 .mouth {
+    transform: translateX(-50%) translateY(-8px);
+    width: 65px;
+  }
+
+  .face.au20 .mouth {
+    width: 120px;
+    height: 15px;
+    border-radius: 0;
+  }
+
+  .face.au23 .mouth {
+    width: 60px;
+    border-radius: 10px;
+  }
+
+  .face.au24 .mouth {
+    height: 10px;
+    width: 72px;
+    border-bottom-width: 9px;
+  }
+
+  .face.au25 .mouth {
+    height: 38px;
+    border: 5px solid #713b3b;
+    background: #4b262d;
+    border-radius: 50%;
+  }
+
+  .face.au26 .mouth {
+    height: 68px;
+    width: 72px;
+    border: 5px solid #713b3b;
+    background: #4b262d;
+    border-radius: 45%;
+  }
+
+  .face.au27 .mouth {
+    height: 88px;
+    width: 82px;
+    border: 5px solid #713b3b;
+    background: #4b262d;
+    border-radius: 45%;
+  }
+
+  /* CONTROLS */
+
+  .controls {
+    width: min(520px, 100%);
+  }
+
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  input {
+    flex: 1;
+    background: #0e1225;
+    color: white;
+    border: 1px solid #36406b;
+    border-radius: 12px;
+    padding: 13px;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #7d8fff;
+  }
+
+  button {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 17px;
+    cursor: pointer;
+    background: #6678ff;
+    color: white;
+    font-weight: 800;
+    transition: .18s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .start {
+    font-size: 18px;
+    padding: 15px 26px;
+    background: linear-gradient(135deg, #6678ff, #9b63ff);
+  }
+
+  .secondary {
+    background: #262d50;
+  }
+
+  .danger {
+    background: #a64d65;
+  }
+
+  .feedback {
+    min-height: 32px;
+    text-align: center;
+    margin-top: 15px;
+    font-weight: 700;
+  }
+
+  .correct {
+    color: #74e5a2;
+  }
+
+  .wrong {
+    color: #ff849c;
+  }
+
+  .hint-box {
+    background: #10152b;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 13px;
+    color: #bdc5ea;
+    min-height: 47px;
+  }
+
+  /* SHOP */
+
+  .side h2 {
+    margin-top: 0;
+  }
+
+  .shop-item {
+    background: #11162b;
+    border: 1px solid #2d365e;
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .shop-title {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+  }
+
+  .shop-item p {
+    font-size: 13px;
+    color: #aab2d5;
+    margin: 8px 0 12px;
+  }
+
+  .inventory {
+    background: #11162b;
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 20px;
+  }
+
+  .reference {
+    margin-top: 18px;
+  }
+
+  .au-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .au-ref {
+    background: #11162b;
+    border-radius: 8px;
+    padding: 8px;
+    color: #bec6eb;
+  }
+
+  .locked {
+    opacity: .28;
+    filter: blur(1.2px);
+    user-select: none;
+  }
+
+  .progress {
+    width: 100%;
+    height: 9px;
+    background: #101426;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+
+  .progress-inner {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #6378ff, #ad6eff);
+    transition: width .4s;
+  }
+
+  @media (max-width: 850px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div>
+    <h1>AU Face Trainer</h1>
+    <div class="subtitle">
+      Watch the face. Remember the Action Units. Enter them in order.
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">Level <span id="level">1</span></div>
+    <div class="stat">🔥 <span id="streak">0</span></div>
+    <div class="stat coin">🪙 <span id="coins">0</span></div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <main class="card game-card">
+
+    <div class="level-name" id="difficulty">BEGINNER</div>
+
+    <div class="progress">
+      <div class="progress-inner" id="progress"></div>
+    </div>
+
+    <div class="status" id="status">
+      Press Start when you're ready.
+    </div>
+
+    <div class="face-wrap">
+      <div class="face" id="face">
+
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+
+        <div class="eye left">
+          <div class="pupil"></div>
+        </div>
+
+        <div class="eye right">
+          <div class="pupil"></div>
+        </div>
+
+        <div class="nose"></div>
+
+        <div class="cheek left"></div>
+        <div class="cheek right"></div>
+
+        <div class="mouth"></div>
+
+      </div>
+    </div>
+
+    <button class="start" id="startBtn" onclick="startRound()">
+      ▶ Start Level
+    </button>
+
+    <div class="controls">
+
+      <div class="answer-row">
+        <input
+          id="answer"
+          placeholder="Example: 1, 4, 12"
+          disabled
+          autocomplete="off"
+        />
+
+        <button
+          id="submitBtn"
+          onclick="submitAnswer()"
+          disabled
+        >
+          Submit
+        </button>
+      </div>
+
+      <div class="hint-box" id="hintBox">
+        Hints will appear here.
+      </div>
+
+      <div class="answer-row">
+
+        <button
+          class="secondary"
+          onclick="useHint()"
+          id="hintBtn"
+          disabled
+        >
+          💡 Hint (<span id="hintCount">0</span>)
+        </button>
+
+        <button
+          class="danger"
+          onclick="useSkip()"
+          id="skipBtn"
+          disabled
+        >
+          ⏭ Skip (<span id="skipCount">0</span>)
+        </button>
+
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+    </div>
+
+  </main>
+
+
+  <aside class="card side">
+
+    <h2>🛒 Shop</h2>
+
+    <div class="shop-item">
+      <div class="shop-title">
+        <span>💡 Hint</span>
+        <span class="coin">3 🪙</span>
+      </div>
+
+      <p>
+        Reveals one AU from the current sequence.
+      </p>
+
+      <button onclick="buyHint()">
+        Buy Hint
+      </button>
+    </div>
+
+
+    <div class="shop-item">
+      <div class="shop-title">
+        <span>⏭ Level Skip</span>
+        <span class="coin">5 🪙</span>
+      </div>
+
+      <p>
+        Automatically clears the current level.
+      </p>
+
+      <button onclick="buySkip()">
+        Buy Skip
+      </button>
+    </div>
+
+
+    <div class="inventory">
+      <strong>Inventory</strong>
+      <p>💡 Hints: <span id="inventoryHints">0</span></p>
+      <p>⏭ Skips: <span id="inventorySkips">0</span></p>
+    </div>
+
+
+    <div class="reference">
+
+      <h3>AU Reference</h3>
+
+      <div id="referenceGrid" class="au-grid"></div>
+
+    </div>
+
+  </aside>
+
+</div>
+</div>
+
+
+<script>
+
+/* -------------------------
+   ACTION UNIT DATABASE
+------------------------- */
+
+const AU_DATA = {
+
+  1: {
+    name: "Inner Brow Raiser",
+    className: "au1"
+  },
+
+  2: {
+    name: "Outer Brow Raiser",
+    className: "au2"
+  },
+
+  4: {
+    name: "Brow Lowerer",
+    className: "au4"
+  },
+
+  5: {
+    name: "Upper Lid Raiser",
+    className: "au5"
+  },
+
+  6: {
+    name: "Cheek Raiser",
+    className: "au6"
+  },
+
+  7: {
+    name: "Lid Tightener",
+    className: "au7"
+  },
+
+  9: {
+    name: "Nose Wrinkler",
+    className: "au9"
+  },
+
+  10: {
+    name: "Upper Lip Raiser",
+    className: "au10"
+  },
+
+  12: {
+    name: "Lip Corner Puller",
+    className: "au12"
+  },
+
+  15: {
+    name: "Lip Corner Depressor",
+    className: "au15"
+  },
+
+  17: {
+    name: "Chin Raiser",
+    className: "au17"
+  },
+
+  20: {
+    name: "Lip Stretcher",
+    className: "au20"
+  },
+
+  23: {
+    name: "Lip Tightener",
+    className: "au23"
+  },
+
+  24: {
+    name: "Lip Pressor",
+    className: "au24"
+  },
+
+  25: {
+    name: "Lips Part",
+    className: "au25"
+  },
+
+  26: {
+    name: "Jaw Drop",
+    className: "au26"
+  },
+
+  27: {
+    name: "Mouth Stretch",
+    className: "au27"
+  }
+
+};
+
+const AU_LIST = Object.keys(AU_DATA).map(Number);
+
+
+/* -------------------------
+   GAME STATE
+------------------------- */
+
+let level = 1;
+let coins = 0;
+let streak = 0;
+
+let hints = 0;
+let skips = 0;
+
+let currentSequence = [];
+
+let roundActive = false;
+
+
+/* -------------------------
+   ELEMENTS
+------------------------- */
+
+const face = document.getElementById("face");
+
+const levelEl = document.getElementById("level");
+const streakEl = document.getElementById("streak");
+const coinsEl = document.getElementById("coins");
+
+const statusEl = document.getElementById("status");
+const feedbackEl = document.getElementById("feedback");
+const hintBox = document.getElementById("hintBox");
+
+const answerEl = document.getElementById("answer");
+
+const startBtn = document.getElementById("startBtn");
+const submitBtn = document.getElementById("submitBtn");
+
+const hintBtn = document.getElementById("hintBtn");
+const skipBtn = document.getElementById("skipBtn");
+
+const progressEl = document.getElementById("progress");
+
+
+/* -------------------------
+   DIFFICULTY
+------------------------- */
+
+function getSequenceLength() {
+
+  if (level <= 2) return 1;
+  if (level <= 5) return 2;
+  if (level <= 9) return 3;
+  if (level <= 14) return 4;
+  if (level <= 20) return 5;
+
+  return Math.min(
+    8,
+    5 + Math.floor((level - 20) / 5)
+  );
+
+}
+
+
+function getDisplayTime() {
+
+  if (level <= 3) return 1300;
+  if (level <= 7) return 1100;
+  if (level <= 12) return 900;
+  if (level <= 20) return 750;
+
+  return 620;
+
+}
+
+
+function getPauseTime() {
+
+  if (level <= 5) return 500;
+  if (level <= 12) return 400;
+
+  return 300;
+
+}
+
+
+function getAvailableAUs() {
+
+  if (level <= 3) {
+    return [1, 2, 4, 12, 25];
+  }
+
+  if (level <= 7) {
+    return [1, 2, 4, 5, 6, 7, 12, 15, 25];
+  }
+
+  if (level <= 12) {
+    return [
+      1,2,4,5,6,7,
+      9,10,12,15,
+      17,25,26
+    ];
+  }
+
+  return AU_LIST;
+
+}
+
+
+/* -------------------------
+   ROUND CREATION
+------------------------- */
+
+function generateSequence() {
+
+  const available = getAvailableAUs();
+
+  const length = getSequenceLength();
+
+  const sequence = [];
+
+  for (let i = 0; i < length; i++) {
+
+    let selected;
+
+    do {
+
+      selected =
+        available[
+          Math.floor(
+            Math.random() * available.length
+          )
+        ];
+
+    } while (
+      sequence.length &&
+      sequence[sequence.length - 1] === selected
+    );
+
+    sequence.push(selected);
+
+  }
+
+  return sequence;
+
+}
+
+
+/* -------------------------
+   ANIMATION
+------------------------- */
+
+function sleep(ms) {
+
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
+  );
+
+}
+
+
+function clearFace() {
+
+  face.className = "face";
+
+}
+
+
+function showAU(au) {
+
+  clearFace();
+
+  const data = AU_DATA[au];
+
+  face.classList.add(data.className);
+
+}
+
+
+async function playSequence() {
+
+  answerEl.disabled = true;
+  submitBtn.disabled = true;
+
+  hintBtn.disabled = true;
+  skipBtn.disabled = true;
+
+  startBtn.disabled = true;
+
+  feedbackEl.textContent = "";
+  hintBox.textContent =
+    "Watch carefully…";
+
+  statusEl.textContent =
+    "Watch the face.";
+
+  await sleep(600);
+
+  for (
+    let i = 0;
+    i < currentSequence.length;
+    i++
+  ) {
+
+    statusEl.textContent =
+      `Expression ${i + 1} / ${currentSequence.length}`;
+
+    showAU(currentSequence[i]);
+
+    await sleep(getDisplayTime());
+
+    clearFace();
+
+    await sleep(getPauseTime());
+
+  }
+
+  statusEl.textContent =
+    "Now enter the AU numbers in order.";
+
+  hintBox.textContent =
+    "Example format: 1, 4, 12";
+
+  answerEl.disabled = false;
+  submitBtn.disabled = false;
+
+  hintBtn.disabled = hints <= 0;
+  skipBtn.disabled = skips <= 0;
+
+  answerEl.focus();
+
+}
+
+
+/* -------------------------
+   START ROUND
+------------------------- */
+
+function startRound() {
+
+  if (roundActive) return;
+
+  roundActive = true;
+
+  currentSequence =
+    generateSequence();
+
+  answerEl.value = "";
+
+  startBtn.textContent =
+    "Playing…";
+
+  playSequence();
+
+}
+
+
+/* -------------------------
+   ANSWER HANDLING
+------------------------- */
+
+function parseAnswer(text) {
+
+  return text
+    .split(/[\s,]+/)
+    .map(x => x.trim())
+    .filter(Boolean)
+    .map(Number);
+
+}
+
+
+function arraysEqual(a, b) {
+
+  if (a.length !== b.length)
+    return false;
+
+  return a.every(
+    (value, index) =>
+      value === b[index]
+  );
+
+}
+
+
+function submitAnswer() {
+
+  if (!roundActive)
+    return;
+
+  const answer =
+    parseAnswer(answerEl.value);
+
+  if (
+    arraysEqual(
+      answer,
+      currentSequence
+    )
+  ) {
+
+    correctAnswer();
+
+  } else {
+
+    wrongAnswer();
+
+  }
+
+}
+
+
+function correctAnswer() {
+
+  const reward =
+    1 + Math.floor(level / 5);
+
+  coins += reward;
+
+  streak++;
+
+  feedbackEl.className =
+    "feedback correct";
+
+  feedbackEl.textContent =
+    `Correct! +${reward} coin${reward > 1 ? "s" : ""} 🪙`;
+
+  statusEl.textContent =
+    `Sequence: ${currentSequence.join(" → ")}`;
+
+  finishRound();
+
+  setTimeout(() => {
+
+    level++;
+
+    updateUI();
+
+    statusEl.textContent =
+      "Ready for the next level.";
+
+    feedbackEl.textContent = "";
+
+  }, 1000);
+
+}
+
+
+function wrongAnswer() {
+
+  streak = 0;
+
+  streakEl.textContent = streak;
+
+  feedbackEl.className =
+    "feedback wrong";
+
+  feedbackEl.textContent =
+    "Not quite. Try again.";
+
+  answerEl.select();
+
+}
+
+
+/* -------------------------
+   FINISH ROUND
+------------------------- */
+
+function finishRound() {
+
+  roundActive = false;
+
+  answerEl.disabled = true;
+  submitBtn.disabled = true;
+
+  hintBtn.disabled = true;
+  skipBtn.disabled = true;
+
+  startBtn.disabled = false;
+
+  startBtn.textContent =
+    "▶ Start Next Level";
+
+  clearFace();
+
+  updateUI();
+
+}
+
+
+/* -------------------------
+   HINTS
+------------------------- */
+
+function useHint() {
+
+  if (
+    hints <= 0 ||
+    !roundActive
+  ) return;
+
+  hints--;
+
+  const position =
+    Math.floor(
+      Math.random() *
+      currentSequence.length
+    );
+
+  hintBox.innerHTML =
+    `💡 Position ${
+      position + 1
+    } was <strong>AU ${
+      currentSequence[position]
+    }</strong>: ${
+      AU_DATA[
+        currentSequence[position]
+      ].name
+    }`;
+
+  updateUI();
+
+}
+
+
+/* -------------------------
+   SKIP
+------------------------- */
+
+function useSkip() {
+
+  if (
+    skips <= 0 ||
+    !roundActive
+  ) return;
+
+  skips--;
+
+  feedbackEl.className =
+    "feedback correct";
+
+  feedbackEl.textContent =
+    "Level skipped!";
+
+  statusEl.textContent =
+    `Answer: ${currentSequence.join(" → ")}`;
+
+  finishRound();
+
+  setTimeout(() => {
+
+    level++;
+
+    updateUI();
+
+  }, 600);
+
+}
+
+
+/* -------------------------
+   SHOP
+------------------------- */
+
+function buyHint() {
+
+  if (coins < 3) {
+
+    shopMessage(
+      "You need 3 coins."
+    );
+
+    return;
+
+  }
+
+  coins -= 3;
+  hints++;
+
+  shopMessage(
+    "Hint purchased! 💡"
+  );
+
+  updateUI();
+
+}
+
+
+function buySkip() {
+
+  if (coins < 5) {
+
+    shopMessage(
+      "You need 5 coins."
+    );
+
+    return;
+
+  }
+
+  coins -= 5;
+  skips++;
+
+  shopMessage(
+    "Skip purchased! ⏭"
+  );
+
+  updateUI();
+
+}
+
+
+function shopMessage(message) {
+
+  hintBox.textContent = message;
+
+}
+
+
+/* -------------------------
+   UI
+------------------------- */
+
+function updateUI() {
+
+  levelEl.textContent =
+    level;
+
+  streakEl.textContent =
+    streak;
+
+  coinsEl.textContent =
+    coins;
+
+  document.getElementById(
+    "hintCount"
+  ).textContent = hints;
+
+  document.getElementById(
+    "skipCount"
+  ).textContent = skips;
+
+  document.getElementById(
+    "inventoryHints"
+  ).textContent = hints;
+
+  document.getElementById(
+    "inventorySkips"
+  ).textContent = skips;
+
+  hintBtn.disabled =
+    hints <= 0 ||
+    !roundActive;
+
+  skipBtn.disabled =
+    skips <= 0 ||
+    !roundActive;
+
+  updateDifficulty();
+
+  updateReference();
+
+  const stage =
+    level % 10 || 10;
+
+  progressEl.style.width =
+    `${stage * 10}%`;
+
+}
+
+
+function updateDifficulty() {
+
+  const el =
+    document.getElementById(
+      "difficulty"
+    );
+
+  if (level <= 3)
+    el.textContent = "Beginner";
+
+  else if (level <= 7)
+    el.textContent = "Apprentice";
+
+  else if (level <= 12)
+    el.textContent = "Intermediate";
+
+  else if (level <= 20)
+    el.textContent = "Advanced";
+
+  else
+    el.textContent = "AU Master";
+
+}
+
+
+/* -------------------------
+   AU REFERENCE
+------------------------- */
+
+function updateReference() {
+
+  const grid =
+    document.getElementById(
+      "referenceGrid"
+    );
+
+  grid.innerHTML = "";
+
+  const available =
+    getAvailableAUs();
+
+  AU_LIST.forEach(au => {
+
+    const div =
+      document.createElement("div");
+
+    div.className = "au-ref";
+
+    if (
+      !available.includes(au)
+    ) {
+      div.classList.add("locked");
+    }
+
+    div.innerHTML =
+      `<strong>AU ${au}</strong><br>${AU_DATA[au].name}`;
+
+    grid.appendChild(div);
+
+  });
+
+}
+
+
+/* -------------------------
+   ENTER KEY
+------------------------- */
+
+answerEl.addEventListener(
+  "keydown",
+  event => {
+
+    if (
+      event.key === "Enter" &&
+      !submitBtn.disabled
+    ) {
+
+      submitAnswer();
+
+    }
+
+  }
+);
+
+
+/* -------------------------
+   INITIALIZE
+------------------------- */
+
+updateUI();
+
+</script>
+
+</body>
+</html>
